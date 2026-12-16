@@ -1,0 +1,198 @@
+
+{% extends "base.html" %}
+
+{% block title %}Analytics | Learnlyt{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>Learning Analytics</h1>
+        <p>Understand your revision performance and progress.</p>
+    </div>
+</div>
+
+<section class="stats-grid analytics-stats">
+
+    <div class="stat-card purple">
+        <div class="stat-top">
+            <span>Total Topics</span>
+            <span class="stat-icon">▤</span>
+        </div>
+        <h2>{{ stats.total }}</h2>
+    </div>
+
+    <div class="stat-card green">
+        <div class="stat-top">
+            <span>Reviewed Topics</span>
+            <span class="stat-icon">✓</span>
+        </div>
+        <h2>{{ stats.reviewed }}</h2>
+    </div>
+
+    <div class="stat-card blue">
+        <div class="stat-top">
+            <span>Average Score</span>
+            <span class="stat-icon">★</span>
+        </div>
+        <h2>{{ stats.average }}%</h2>
+    </div>
+
+    <div class="stat-card orange">
+        <div class="stat-top">
+            <span>Pending Revisions</span>
+            <span class="stat-icon">↻</span>
+        </div>
+        <h2>{{ stats.due }}</h2>
+    </div>
+
+</section>
+
+<div class="panel chart-panel">
+
+    <div class="section-heading">
+        <div>
+            <h2>Revision Performance</h2>
+            <p>Average revision scores by date.</p>
+        </div>
+    </div>
+
+    {% if scores %}
+    <div class="chart-container">
+        <canvas id="performanceChart"></canvas>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div>📊</div>
+        <h3>No analytics available</h3>
+        <p>Complete some revisions to see your performance chart.</p>
+    </div>
+    {% endif %}
+
+</div>
+
+<div class="panel">
+
+    <h2>Learning Progress</h2>
+
+    <div class="progress-track">
+        <div
+            class="progress-fill"
+            data-progress="{{ stats.progress }}">
+        </div>
+    </div>
+
+    <h3>{{ stats.progress }}% Completed</h3>
+
+    <p class="muted">
+        {{ stats.reviewed }} topics have been reviewed out of
+        {{ stats.total }} total topics.
+    </p>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script id="scores-data" type="application/json">
+{{ scores | tojson }}
+</script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Learning progress bar
+    const progressBar = document.querySelector(".progress-fill");
+
+    if (progressBar) {
+        const progress = Number(progressBar.dataset.progress) || 0;
+
+        progressBar.style.width =
+            Math.min(100, Math.max(0, progress)) + "%";
+    }
+
+    // Revision performance chart
+    const scoresElement = document.getElementById("scores-data");
+
+    if (!scoresElement) {
+        return;
+    }
+
+    let scores = [];
+
+    try {
+        scores = JSON.parse(scoresElement.textContent);
+    } catch (error) {
+        console.error("Unable to load revision scores:", error);
+        return;
+    }
+
+    const chartCanvas = document.getElementById("performanceChart");
+
+    if (scores.length > 0 && chartCanvas && typeof Chart !== "undefined") {
+
+        new Chart(chartCanvas, {
+
+            type: "line",
+
+            data: {
+                labels: scores.map(function (item) {
+                    return item.reviewed_at;
+                }),
+
+                datasets: [{
+                    label: "Average Score (%)",
+
+                    data: scores.map(function (item) {
+                        return item.average;
+                    }),
+
+                    borderColor: "#6655df",
+                    backgroundColor: "rgba(102, 85, 223, 0.12)",
+
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.35,
+
+                    pointRadius: 5,
+                    pointHoverRadius: 7
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: true
+                    }
+                },
+
+                scales: {
+                    y: {
+                        min: 0,
+                        max: 100,
+
+                        ticks: {
+                            callback: function (value) {
+                                return value + "%";
+                            }
+                        }
+                    }
+                }
+            }
+
+        });
+    }
+
+});
+
+</script>
+
+{% endblock %}

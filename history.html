@@ -1,0 +1,72 @@
+
+{% extends "base.html" %}
+
+{% block title %}Revision History | Learnlyt{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>Revision History</h1>
+        <p>Keep track of your previous learning activities.</p>
+    </div>
+</div>
+
+<div class="panel">
+
+    <div class="section-heading">
+        <div>
+            <h2>All Revision Records</h2>
+            <p>Your complete revision activity.</p>
+        </div>
+        <span class="history-icon">◷</span>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Topic</th>
+                    <th>Score</th>
+                    <th>Reviewed Date</th>
+                    <th>Next Revision</th>
+                    <th>Performance</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td><strong>{{ record.title }}</strong></td>
+
+                    <td>{{ record.score }}%</td>
+
+                    <td>{{ record.reviewed_at }}</td>
+
+                    <td>{{ record.next_review }}</td>
+
+                    <td>
+                        {% if record.score >= 80 %}
+                            <span class="status-badge good">Excellent</span>
+                        {% elif record.score >= 50 %}
+                            <span class="status-badge average">Average</span>
+                        {% else %}
+                            <span class="status-badge weak">Needs Practice</span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="5" class="table-empty">
+                        No revision records available yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

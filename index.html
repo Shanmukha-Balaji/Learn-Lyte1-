@@ -1,0 +1,228 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Learnlyt{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>Welcome to Learnlyt! 👋</h1>
+        <p>Keep learning, keep growing. Track your knowledge today.</p>
+    </div>
+
+    <a href="/topics" class="primary-button">+ Add New Topic</a>
+</div>
+
+<section class="stats-grid">
+
+    <div class="stat-card purple">
+        <div class="stat-top">
+            <span>Total Topics</span>
+            <span class="stat-icon">▤</span>
+        </div>
+        <h2>{{ stats.total }}</h2>
+        <p>Your saved learning topics</p>
+    </div>
+
+    <div class="stat-card orange">
+        <div class="stat-top">
+            <span>Due Revisions</span>
+            <span class="stat-icon">↻</span>
+        </div>
+        <h2>{{ stats.due }}</h2>
+        <p>Topics waiting for revision</p>
+    </div>
+
+    <div class="stat-card green">
+        <div class="stat-top">
+            <span>Reviewed Topics</span>
+            <span class="stat-icon">✓</span>
+        </div>
+        <h2>{{ stats.reviewed }}</h2>
+        <p>Topics revised at least once</p>
+    </div>
+
+    <div class="stat-card blue">
+        <div class="stat-top">
+            <span>Average Score</span>
+            <span class="stat-icon">★</span>
+        </div>
+        <h2>{{ stats.average }}%</h2>
+        <p>Your revision performance</p>
+    </div>
+
+</section>
+
+<section class="dashboard-grid">
+
+    <div class="panel progress-panel">
+
+        <div class="panel-heading">
+            <div>
+                <h2>Learning Progress</h2>
+                <p>Track your overall revision activity.</p>
+            </div>
+
+            <span class="percentage">{{ stats.progress }}%</span>
+        </div>
+
+        <div class="progress-track">
+            <div
+                class="progress-fill"
+                data-progress="{{ stats.progress }}">
+            </div>
+        </div>
+
+        <p class="muted">
+            {{ stats.reviewed }} out of {{ stats.total }} topics reviewed.
+        </p>
+
+        <div class="goal-box">
+            <div>
+                <h3>Today's Revision Goal</h3>
+                <p>
+                    {{ stats.today_count }} of {{ stats.goal }}
+                    revisions completed
+                </p>
+            </div>
+
+            <span class="goal-icon">🎯</span>
+        </div>
+
+        <div class="progress-track goal-progress">
+            <div
+                class="progress-fill"
+                data-goal-progress="{{ stats.today_count }}"
+                data-goal="{{ stats.goal }}">
+            </div>
+        </div>
+
+        <form id="goalForm" class="goal-form">
+            <input
+                type="number"
+                id="goalInput"
+                min="1"
+                max="50"
+                value="{{ stats.goal }}"
+                aria-label="Daily revision goal"
+                required>
+
+            <button type="submit" class="small-button">
+                Update Goal
+            </button>
+        </form>
+
+    </div>
+
+    <div class="panel summary-panel">
+
+        <h2>Revision Summary</h2>
+        <p>Stay consistent with your learning.</p>
+
+        <div class="summary-item">
+            <span class="summary-dot orange-dot"></span>
+            <div>
+                <strong>{{ stats.due }}</strong>
+                <small>Pending revisions</small>
+            </div>
+        </div>
+
+        <div class="summary-item">
+            <span class="summary-dot green-dot"></span>
+            <div>
+                <strong>{{ stats.today_count }}</strong>
+                <small>Completed today</small>
+            </div>
+        </div>
+
+        <div class="summary-item">
+            <span class="summary-dot blue-dot"></span>
+            <div>
+                <strong>{{ stats.upcoming }}</strong>
+                <small>Upcoming in 7 days</small>
+            </div>
+        </div>
+
+        <a href="/revision" class="outline-button">
+            Start Revising →
+        </a>
+
+    </div>
+
+</section>
+
+<section class="panel quick-panel">
+
+    <div class="section-heading">
+        <div>
+            <h2>Quick Actions</h2>
+            <p>Continue your learning journey.</p>
+        </div>
+    </div>
+
+    <div class="quick-grid">
+
+        <a href="/topics" class="quick-card">
+            <div class="quick-icon purple-bg">＋</div>
+            <h3>Add Topic</h3>
+            <p>Save new learning material.</p>
+        </a>
+
+        <a href="/revision" class="quick-card">
+            <div class="quick-icon orange-bg">↻</div>
+            <h3>Revise Topics</h3>
+            <p>Practice your saved topics.</p>
+        </a>
+
+        <a href="/analytics" class="quick-card">
+            <div class="quick-icon green-bg">▥</div>
+            <h3>View Analytics</h3>
+            <p>Check your performance.</p>
+        </a>
+
+        <a href="/history" class="quick-card">
+            <div class="quick-icon blue-bg">◷</div>
+            <h3>Revision History</h3>
+            <p>View previous revisions.</p>
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Overall learning progress
+    document.querySelectorAll("[data-progress]").forEach(function (bar) {
+
+        const progress = Number(bar.dataset.progress) || 0;
+
+        bar.style.width =
+            Math.min(100, Math.max(0, progress)) + "%";
+
+    });
+
+    // Daily revision goal progress
+    document.querySelectorAll("[data-goal-progress]").forEach(function (bar) {
+
+        const completed = Number(bar.dataset.goalProgress) || 0;
+        const goal = Number(bar.dataset.goal) || 1;
+
+        const percentage = (completed / goal) * 100;
+
+        bar.style.width =
+            Math.min(100, Math.max(0, percentage)) + "%";
+
+    });
+
+});
+</script>
+
+{% endblock %}
